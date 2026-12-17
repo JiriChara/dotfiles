@@ -60,6 +60,14 @@ return {
   {
     "folke/which-key.nvim",
     event = "VeryLazy",
+    dependencies = {
+      {
+        "echasnovski/mini.icons",
+        config = function()
+          require("mini.icons").setup()
+        end,
+      },
+    },
     keys = {
       {
         "<leader>?",
@@ -76,17 +84,12 @@ return {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
     config = function()
-      require("nvim-treesitter.config").setup({
-        highlight = {
-          enable = true,
-        },
-        incremental_selection = {
-          enabled = true,
-        },
-        indent = {
-          enabled = true,
-        },
-        ensure_installed = {
+      -- Current nvim-treesitter API: install parsers explicitly, then
+      -- let Neovim itself do highlighting/indent per filetype.
+      -- Installing parsers needs the tree-sitter CLI; without it,
+      -- skip quietly instead of erroring on every start.
+      if vim.fn.executable("tree-sitter") == 1 then
+        require("nvim-treesitter").install({
           "c",
           "lua",
           "vim",
@@ -99,9 +102,14 @@ return {
           "typescript",
           "css",
           "vue",
-        },
-        sync_install = false,
-        auto_install = true,
+        })
+      end
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function()
+          if pcall(vim.treesitter.start) then
+            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
       })
     end,
   },
@@ -361,18 +369,5 @@ return {
     "folke/trouble.nvim",
     opts = {},
     cmd = "Trouble",
-  },
-
-  -- Diagnostics helper
-  {
-    "NickStafford2/copy-diagnostics.nvim",
-    config = function()
-      vim.g.copy_diagnostics_configuration = {
-        keymap = {
-          all = "<Leader>cy",
-          cursor = "<Leader>cY",
-        },
-      }
-    end,
   },
 }

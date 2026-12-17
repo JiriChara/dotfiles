@@ -34,3 +34,24 @@ map("n", "<leader>fh", builtin.help_tags, vim.tbl_extend("force", o, { desc = "T
 vim.keymap.set("c", "%%", function()
   return vim.fn.expand("%:p:h")
 end, { expr = true, replace_keycodes = false })
+
+-- Copy diagnostics to the clipboard (replaces copy-diagnostics.nvim,
+-- whose healthcheck is broken upstream)
+local function copy_diagnostics(diagnostics)
+  if #diagnostics == 0 then
+    vim.notify("No diagnostics to copy", vim.log.levels.INFO)
+    return
+  end
+  local lines = {}
+  for _, d in ipairs(diagnostics) do
+    table.insert(lines, string.format("%s:%d:%d: %s", vim.fn.expand("%"), d.lnum + 1, d.col + 1, d.message))
+  end
+  vim.fn.setreg("+", table.concat(lines, "\n"))
+  vim.notify(string.format("Copied %d diagnostic(s)", #diagnostics), vim.log.levels.INFO)
+end
+map("n", "<leader>cy", function()
+  copy_diagnostics(vim.diagnostic.get(0))
+end, vim.tbl_extend("force", o, { desc = "Copy all diagnostics" }))
+map("n", "<leader>cY", function()
+  copy_diagnostics(vim.diagnostic.get(0, { lnum = vim.fn.line(".") - 1 }))
+end, vim.tbl_extend("force", o, { desc = "Copy diagnostics on cursor line" }))
