@@ -26,7 +26,7 @@ ENV NVM_DIR=/root/.nvm
 RUN pacman -Syu --noconfirm \
       git base-devel zsh curl wget unzip direnv \
       python pyenv jenv \
-      vim neovim lua-language-server jdk17-openjdk \
+      vim neovim lua-language-server jdk17-openjdk tree-sitter-cli \
       fzf fd ripgrep \
     && pacman -Scc --noconfirm
 
