@@ -27,7 +27,7 @@ RUN pacman -Syu --noconfirm \
       git base-devel zsh curl wget unzip direnv \
       python pyenv jenv \
       vim neovim lua-language-server jdk17-openjdk tree-sitter-cli \
-      fzf fd ripgrep \
+      fzf fd ripgrep ast-grep luarocks composer \
     && pacman -Scc --noconfirm
 
 RUN mkdir -p "$NVM_DIR" && \
