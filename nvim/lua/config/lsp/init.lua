@@ -23,7 +23,14 @@ local function on_attach(client, bufnr)
   map("n", "gr", vim.lsp.buf.references, "List references")
   map("n", "gi", vim.lsp.buf.implementation, "Go to implementation")
   map("n", "gt", vim.lsp.buf.type_definition, "Type definition")
-  map("n", "K", vim.lsp.buf.hover, "Hover")
+  if client.name == "monkeyc-lsp" then
+    -- Garmin's server returns HTML hover and errors on signature help
+    -- without a context; the plugin wraps both.
+    map("n", "K", require("garmin-monkeyc").hover, "Hover")
+    map({ "n", "i" }, "<C-k>", require("garmin-monkeyc").signature_help, "Signature help")
+  else
+    map("n", "K", vim.lsp.buf.hover, "Hover")
+  end
   map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
   map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
 
@@ -89,3 +96,9 @@ local vue_ls_config = {
 }
 vim.lsp.config("vue_ls", vue_ls_config)
 vim.lsp.config("ts_ls", ts_ls_config)
+
+-- Shared with plugin specs that wire up their own server (Monkey C).
+return {
+  on_attach = on_attach,
+  capabilities = capabilities,
+}

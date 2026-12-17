@@ -127,6 +127,28 @@ return {
     "neovim/nvim-lspconfig",
   },
   {
+    -- Monkey C (Garmin Connect IQ): runs the SDK's own LanguageServer.jar.
+    -- Needs the Connect IQ SDK + a downloaded device and java on PATH;
+    -- without them it only warns. Verify with :checkhealth garmin-monkeyc
+    "bombsimon/garmin-monkeyc.nvim",
+    ft = "monkeyc",
+    config = function()
+      local lsp = require("config.lsp")
+      -- Only pass the key when it exists, so machines without one
+      -- (fresh installs, Docker) start cleanly; building stays disabled.
+      local developer_key = vim.fn.expand("~/.Garmin/DevKeys/developer_key")
+      if not vim.uv.fs_stat(developer_key) then
+        developer_key = nil
+      end
+      require("garmin-monkeyc").setup({
+        on_attach = lsp.on_attach,
+        capabilities = lsp.capabilities,
+        type_check_level = "Strict",
+        developer_key = developer_key,
+      })
+    end,
+  },
+  {
     "jay-babu/mason-null-ls.nvim",
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
