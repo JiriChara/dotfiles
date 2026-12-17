@@ -39,9 +39,26 @@ cd "$DIR"
 
 ## Test in Docker Container
 
+The image copies this checkout, so local changes are what gets tested:
+
 ```
-docker buildx build -t dotfiles .
+docker build -t dotfiles .
 docker run -it --rm dotfiles
 ```
+
+To try the Monkey C LSP against a real project, mount the project and
+your Connect IQ SDK (read-only), then run `:checkhealth garmin-monkeyc`
+inside Neovim:
+
+```
+docker run -it --rm \
+  -v "$HOME/Projects/dry-run:/root/project" \
+  -v "$HOME/.Garmin/ConnectIQ:/root/.Garmin/ConnectIQ:ro" \
+  -w /root/project/garmin \
+  dotfiles nvim source/
+```
+
+Without the SDK mount Neovim still starts fine; the Monkey C plugin
+just warns that no `LanguageServer.jar` was found.
 
 Copyright © 2025 Jiří Chára. All Rights Reserved.
