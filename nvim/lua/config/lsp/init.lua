@@ -38,7 +38,6 @@ local function on_attach(client, bufnr)
   vim.api.nvim_buf_create_user_command(bufnr, "LspFormat", function()
     vim.lsp.buf.format({ async = true })
   end, { desc = "Format current buffer with LSP or formatter" })
-
 end
 
 -- Completion capabilities negotiated with nvim-cmp if present
@@ -76,10 +75,6 @@ vim.lsp.config("lua_ls", {
 
 local TS_MARKERS = { "tsconfig.json", "jsconfig.json", "package.json", ".git" }
 
---- Read and decode a JSON file located under {root}.
----@param root string
----@param ... string Path segments relative to {root}
----@return table?
 local function read_json(root, ...)
   local path = vim.fs.joinpath(root, ...)
   local ok, lines = pcall(vim.fn.readfile, path)
@@ -93,9 +88,6 @@ local function read_json(root, ...)
   return decoded_ok and decoded or nil
 end
 
---- True when the project at {root} is a Vue/Nuxt project.
----@param root string
----@return boolean
 local function is_vue_project(root)
   local pkg = read_json(root, "package.json")
 
@@ -110,9 +102,6 @@ local function is_vue_project(root)
   return vim.fn.glob(vim.fs.joinpath(root, "vue.config.*")) ~= ""
 end
 
---- Major version of the TypeScript compiler installed in the project, if any.
----@param root string
----@return integer?
 local function ts_major(root)
   local pkg = read_json(root, "node_modules", "typescript", "package.json")
 
@@ -123,9 +112,6 @@ local function ts_major(root)
   return tonumber(pkg.version:match("^(%d+)"))
 end
 
---- Project root for TypeScript/JavaScript buffers.
----@param bufnr integer
----@return string?
 local function ts_root(bufnr)
   return vim.fs.root(bufnr, TS_MARKERS)
 end
