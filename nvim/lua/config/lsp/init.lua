@@ -39,10 +39,6 @@ local function on_attach(client, bufnr)
     vim.lsp.buf.format({ async = true })
   end, { desc = "Format current buffer with LSP or formatter" })
 
-  -- Optional: tweak semantic tokens if your theme supports them
-  if client.server_capabilities.semanticTokensProvider and vim.lsp.semantic_tokens then
-    vim.lsp.semantic_tokens.start(bufnr, client.id)
-  end
 end
 
 -- Completion capabilities negotiated with nvim-cmp if present
@@ -80,6 +76,29 @@ local vue_plugin = {
   languages = { "vue" },
   configNamespace = "typescript",
 }
+-- TypeScript 7 is the native port: it ships no tsserver.js for ts_ls
+-- to wrap, but serves LSP itself via `tsc --lsp`. Pick the server by
+-- what the workspace actually installed.
+local function workspace_typescript(bufnr)
+  local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
+  for parent in vim.fs.parents(dir) do
+    local ts_dir = parent .. "/node_modules/typescript"
+    if vim.uv.fs_stat(ts_dir .. "/package.json") then
+      return parent, vim.uv.fs_stat(ts_dir .. "/lib/tsserver.js") ~= nil
+    end
+  end
+end
+
+local function ts_root(bufnr, on_dir, native)
+  local root, has_tsserver = workspace_typescript(bufnr)
+  if root and has_tsserver ~= native then
+    on_dir(root)
+  elseif not root and not native then
+    -- No workspace TypeScript: ts_ls with its bundled version
+    on_dir(vim.fs.root(bufnr, { "package.json", ".git" }) or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
+  end
+end
+
 local ts_ls_config = {
   on_attach = on_attach,
   capabilities = capabilities,
@@ -89,6 +108,15 @@ local ts_ls_config = {
     },
   },
   filetypes = tsserver_filetypes,
+  root_dir = function(bufnr, on_dir)
+    -- Vue buffers still need ts_ls + the Vue plugin, even on TS 7
+    if vim.bo[bufnr].filetype == "vue" then
+      local root = workspace_typescript(bufnr)
+      on_dir(root or vim.fs.root(bufnr, { "package.json", ".git" }))
+    else
+      ts_root(bufnr, on_dir, false)
+    end
+  end,
 }
 local vue_ls_config = {
   on_attach = on_attach,
@@ -96,6 +124,20 @@ local vue_ls_config = {
 }
 vim.lsp.config("vue_ls", vue_ls_config)
 vim.lsp.config("ts_ls", ts_ls_config)
+
+-- Native TypeScript 7 server from the workspace's own tsc
+vim.lsp.config("ts_native", {
+  on_attach = on_attach,
+  capabilities = capabilities,
+  filetypes = { "typescript", "javascript", "javascriptreact", "typescriptreact" },
+  root_dir = function(bufnr, on_dir)
+    ts_root(bufnr, on_dir, true)
+  end,
+  cmd = function(dispatchers, config)
+    return vim.lsp.rpc.start({ config.root_dir .. "/node_modules/.bin/tsc", "--lsp", "--stdio" }, dispatchers)
+  end,
+})
+vim.lsp.enable("ts_native")
 
 return {
   on_attach = on_attach,
