@@ -240,14 +240,36 @@ return {
     config = function()
       local conform = require("conform")
 
+      -- Run a linter only in projects that actually use it: eslint_d
+      -- errors out in oxlint projects (no ESLint config), and vice versa.
+      local function project_uses(ctx, config_files, package_key)
+        local dirs = { ctx.dirname }
+        for parent in vim.fs.parents(ctx.dirname) do
+          table.insert(dirs, parent)
+        end
+        for _, parent in ipairs(dirs) do
+          for _, file in ipairs(config_files) do
+            if vim.uv.fs_stat(parent .. "/" .. file) then
+              return true
+            end
+          end
+          local package_json = parent .. "/package.json"
+          if vim.uv.fs_stat(package_json) then
+            local content = table.concat(vim.fn.readfile(package_json), "\n")
+            return content:find('"' .. package_key .. '"', 1, true) ~= nil
+          end
+        end
+        return false
+      end
+
       conform.setup({
         formatters_by_ft = {
-          javascript = { "prettierd", "eslint_d" },
-          typescript = { "prettierd", "eslint_d" },
-          javascriptreact = { "prettierd", "eslint_d" },
-          typescriptreact = { "prettierd", "eslint_d" },
-          svelte = { "prettierd", "eslint_d" },
-          vue = { "prettierd", "eslint_d" },
+          javascript = { "prettierd", "eslint_d", "oxlint" },
+          typescript = { "prettierd", "eslint_d", "oxlint" },
+          javascriptreact = { "prettierd", "eslint_d", "oxlint" },
+          typescriptreact = { "prettierd", "eslint_d", "oxlint" },
+          svelte = { "prettierd", "eslint_d", "oxlint" },
+          vue = { "prettierd", "eslint_d", "oxlint" },
           css = { "prettierd" },
           html = { "prettierd" },
           json = { "prettierd" },
@@ -257,13 +279,31 @@ return {
           lua = { "stylua" },
           python = { "isort", "black" },
         },
-        async = true,
+        formatters = {
+          eslint_d = {
+            condition = function(_, ctx)
+              return project_uses(ctx, {
+                "eslint.config.js",
+                "eslint.config.mjs",
+                "eslint.config.cjs",
+                "eslint.config.ts",
+                ".eslintrc",
+                ".eslintrc.js",
+                ".eslintrc.cjs",
+                ".eslintrc.json",
+                ".eslintrc.yml",
+              }, "eslintConfig")
+            end,
+          },
+          oxlint = {
+            condition = function(_, ctx)
+              return project_uses(ctx, { ".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts" }, "oxlint")
+            end,
+          },
+        },
         format_on_save = {
           lsp_format = "fallback",
-          timeout_ms = 500,
-        },
-        format_after_save = {
-          lsp_format = "fallback",
+          timeout_ms = 2000,
         },
       })
     end,
