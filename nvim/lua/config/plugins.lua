@@ -357,17 +357,4 @@ return {
     opts = {},
     cmd = "Trouble",
   },
-
-  -- Diagnostics helper
-  {
-    "NickStafford2/copy-diagnostics.nvim",
-    config = function()
-      vim.g.copy_diagnostics_configuration = {
-        keymap = {
-          all = "<Leader>cy",
-          cursor = "<Leader>cY",
-        },
-      }
-    end,
-  },
 }
