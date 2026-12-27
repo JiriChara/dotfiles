@@ -97,7 +97,6 @@ local vue_ls_config = {
 vim.lsp.config("vue_ls", vue_ls_config)
 vim.lsp.config("ts_ls", ts_ls_config)
 
--- Shared with plugin specs that wire up their own server (Monkey C).
 return {
   on_attach = on_attach,
   capabilities = capabilities,
