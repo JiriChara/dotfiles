@@ -37,11 +37,7 @@ cd "$DIR"
 ./install.sh
 ```
 
-## Test in Docker Container
-
-```
-docker buildx build -t dotfiles .
-docker run -it --rm dotfiles
-```
+Without the SDK mount Neovim still starts fine; the Monkey C plugin
+just warns that no `LanguageServer.jar` was found.
 
 Copyright © 2025 Jiří Chára. All Rights Reserved.

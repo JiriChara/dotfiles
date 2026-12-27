@@ -127,6 +127,23 @@ return {
     "neovim/nvim-lspconfig",
   },
   {
+    "bombsimon/garmin-monkeyc.nvim",
+    ft = "monkeyc",
+    config = function()
+      local lsp = require("config.lsp")
+      local developer_key = vim.fn.expand("~/.Garmin/DevKeys/developer_key")
+      if not vim.uv.fs_stat(developer_key) then
+        developer_key = nil
+      end
+      require("garmin-monkeyc").setup({
+        on_attach = lsp.on_attach,
+        capabilities = lsp.capabilities,
+        type_check_level = "Strict",
+        developer_key = developer_key,
+      })
+    end,
+  },
+  {
     "jay-babu/mason-null-ls.nvim",
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
