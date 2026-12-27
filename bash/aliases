@@ -37,3 +37,4 @@ alias ccf='xclip -sel clip <'
 dot=$HOME/bin/dotfiles
 h=$HOME/Projects/homepage
 dr=$HOME/Projects/dry-run
+p=$HOME/Projects
