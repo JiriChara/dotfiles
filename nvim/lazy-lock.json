@@ -7,7 +7,6 @@
   "cmp-path": { "branch": "main", "commit": "c642487086dbd9a93160e1679a1327be111cbc25" },
   "cmp_luasnip": { "branch": "master", "commit": "98d9cb5c2c38532bd9bdb481067b20fea8f32e90" },
   "conform.nvim": { "branch": "master", "commit": "d016443b1275c990cb7b278777e1129ee403191f" },
-  "copy-diagnostics.nvim": { "branch": "main", "commit": "3ac97381ae763d6b89e9fbdea46dc74fdfd7abf7" },
   "garmin-monkeyc.nvim": { "branch": "main", "commit": "f39660421acaa299438c640c406079f4095d1e1c" },
   "gitsigns.nvim": { "branch": "main", "commit": "af9d944f1975414b5642cc189fb80af65f04d547" },
   "grug-far.nvim": { "branch": "main", "commit": "2ae674a4e8decb5f5eee099d573fa551e8761f6b" },

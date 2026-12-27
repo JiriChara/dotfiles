@@ -38,11 +38,6 @@ local function on_attach(client, bufnr)
   vim.api.nvim_buf_create_user_command(bufnr, "LspFormat", function()
     vim.lsp.buf.format({ async = true })
   end, { desc = "Format current buffer with LSP or formatter" })
-
-  -- Optional: tweak semantic tokens if your theme supports them
-  if client.server_capabilities.semanticTokensProvider and vim.lsp.semantic_tokens then
-    vim.lsp.semantic_tokens.start(bufnr, client.id)
-  end
 end
 
 -- Completion capabilities negotiated with nvim-cmp if present

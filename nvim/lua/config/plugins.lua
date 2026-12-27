@@ -118,7 +118,7 @@ return {
     dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
     config = function()
       require("mason-lspconfig").setup({
-        ensure_installed = { "lua_ls", "ts_ls", "vue_ls", "eslint" },
+        ensure_installed = { "lua_ls", "ts_ls", "vue_ls", "eslint", "oxlint", "oxfmt" },
         automatic_enable = true,
       })
     end,
@@ -242,12 +242,12 @@ return {
 
       conform.setup({
         formatters_by_ft = {
-          javascript = { "prettierd", "eslint_d" },
-          typescript = { "prettierd", "eslint_d" },
-          javascriptreact = { "prettierd", "eslint_d" },
-          typescriptreact = { "prettierd", "eslint_d" },
-          svelte = { "prettierd", "eslint_d" },
-          vue = { "prettierd", "eslint_d" },
+          javascript = { "prettierd", "eslint_d", "oxfmt" },
+          typescript = { "prettierd", "eslint_d", "oxfmt" },
+          javascriptreact = { "prettierd", "eslint_d", "oxfmt" },
+          typescriptreact = { "prettierd", "oxfmt" },
+          svelte = { "prettierd", "eslint_d", "oxfmt" },
+          vue = { "prettierd", "eslint_d", "oxfmt" },
           css = { "prettierd" },
           html = { "prettierd" },
           json = { "prettierd" },
@@ -260,7 +260,7 @@ return {
         async = true,
         format_on_save = {
           lsp_format = "fallback",
-          timeout_ms = 500,
+          timeout_ms = 2000,
         },
         format_after_save = {
           lsp_format = "fallback",
