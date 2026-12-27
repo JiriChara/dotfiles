@@ -65,32 +65,154 @@ vim.lsp.config("lua_ls", {
   },
 })
 
--- TS/Vue.js LSP configuration
-local vue_language_server_path =
-  vim.fn.expand("$MASON/packages" .. "/vue-language-server" .. "/node_modules/@vue/language-server")
-local tsserver_filetypes = { "typescript", "javascript", "javascriptreact", "typescriptreact", "vue" }
-local vue_plugin = {
-  name = "@vue/typescript-plugin",
-  location = vue_language_server_path,
-  languages = { "vue" },
-  configNamespace = "typescript",
-}
-local ts_ls_config = {
-  on_attach = on_attach,
-  capabilities = capabilities,
-  init_options = {
-    plugins = {
-      vue_plugin,
+-- TypeScript / JavaScript / Vue
+--
+-- ts_ls -> Vue projects (with the Vue TS plugin) and TypeScript < 7
+-- tsc   -> TypeScript >= 7 (the native compiler; `--lsp` only exists there)
+--
+-- Decided per buffer through root_dir, so opening a second project in the
+-- same session is handled too. Adapted from StevanFreeborn/nvim-config.
+
+local TS_MARKERS = { "tsconfig.json", "jsconfig.json", "package.json", ".git" }
+
+local function read_json(root, ...)
+  local path = vim.fs.joinpath(root, ...)
+  local ok, lines = pcall(vim.fn.readfile, path)
+
+  if not ok or type(lines) ~= "table" or #lines == 0 then
+    return nil
+  end
+
+  local decoded_ok, decoded = pcall(vim.json.decode, table.concat(lines, "\n"))
+
+  return decoded_ok and decoded or nil
+end
+
+local function is_vue_project(root)
+  local pkg = read_json(root, "package.json")
+
+  if pkg then
+    local deps = vim.tbl_extend("force", pkg.dependencies or {}, pkg.devDependencies or {})
+
+    if deps.vue or deps.nuxt or deps["@vue/compiler-sfc"] then
+      return true
+    end
+  end
+
+  return vim.fn.glob(vim.fs.joinpath(root, "vue.config.*")) ~= ""
+end
+
+local function ts_major(root)
+  local pkg = read_json(root, "node_modules", "typescript", "package.json")
+
+  if not pkg or type(pkg.version) ~= "string" then
+    return nil
+  end
+
+  return tonumber(pkg.version:match("^(%d+)"))
+end
+
+local function ts_root(bufnr)
+  return vim.fs.root(bufnr, TS_MARKERS)
+end
+
+local vue_plugin_path = vim.fs.joinpath(
+  vim.fn.stdpath("data"),
+  "mason",
+  "packages",
+  "vue-language-server",
+  "node_modules",
+  "@vue",
+  "language-server"
+)
+
+-- The Vue TypeScript plugin is only loaded when the language server is actually
+-- installed; a dangling `location` makes ts_ls log errors on every start.
+local ts_init_options = {}
+
+if vim.uv.fs_stat(vue_plugin_path) then
+  ts_init_options.plugins = {
+    {
+      name = "@vue/typescript-plugin",
+      location = vue_plugin_path,
+      languages = { "vue" },
+      configNamespace = "typescript",
     },
-  },
-  filetypes = tsserver_filetypes,
-}
-local vue_ls_config = {
+  }
+end
+
+vim.lsp.config("ts_ls", {
   on_attach = on_attach,
   capabilities = capabilities,
-}
-vim.lsp.config("vue_ls", vue_ls_config)
-vim.lsp.config("ts_ls", ts_ls_config)
+  filetypes = { "typescript", "javascript", "javascriptreact", "typescriptreact", "vue" },
+  init_options = ts_init_options,
+  root_dir = function(bufnr, on_dir)
+    local root = ts_root(bufnr)
+
+    if not root then
+      return
+    end
+
+    if is_vue_project(root) then
+      on_dir(root)
+      return
+    end
+
+    local major = ts_major(root)
+
+    if not major or major < 7 then
+      on_dir(root)
+    end
+  end,
+})
+
+-- `tsc` replaces the deprecated `tsgo` config. It resolves node_modules/.bin
+-- itself and only attaches when a binary supporting `--lsp` exists.
+local base_tsc_root_dir = vim.lsp.config.tsc and vim.lsp.config.tsc.root_dir
+
+vim.lsp.config("tsc", {
+  on_attach = on_attach,
+  capabilities = capabilities,
+  -- lspconfig's cmd looks the binary up in a cache keyed by root_dir and
+  -- falls back to a bare `tsc` on PATH; use the workspace binary directly.
+  cmd = function(dispatchers, config)
+    return vim.lsp.rpc.start({ config.root_dir .. "/node_modules/.bin/tsc", "--lsp", "--stdio" }, dispatchers)
+  end,
+  root_dir = function(bufnr, on_dir)
+    local root = ts_root(bufnr)
+
+    if not root then
+      return
+    end
+
+    if is_vue_project(root) then
+      return
+    end
+
+    if (ts_major(root) or 0) < 7 then
+      return
+    end
+
+    if base_tsc_root_dir then
+      base_tsc_root_dir(bufnr, on_dir)
+    else
+      on_dir(root)
+    end
+  end,
+})
+vim.lsp.enable("tsc")
+
+vim.lsp.config("vue_ls", {
+  on_attach = on_attach,
+  capabilities = capabilities,
+  root_dir = function(bufnr, on_dir)
+    local root = ts_root(bufnr)
+
+    if root and is_vue_project(root) then
+      on_dir(root)
+    end
+  end,
+})
 
 return {
   on_attach = on_attach,
