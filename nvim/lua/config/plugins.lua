@@ -242,12 +242,12 @@ return {
 
       conform.setup({
         formatters_by_ft = {
-          javascript = { "prettierd", "eslint_d", "oxfmt" },
-          typescript = { "prettierd", "eslint_d", "oxfmt" },
-          javascriptreact = { "prettierd", "eslint_d", "oxfmt" },
-          typescriptreact = { "prettierd", "oxfmt" },
-          svelte = { "prettierd", "eslint_d", "oxfmt" },
-          vue = { "prettierd", "eslint_d", "oxfmt" },
+          javascript = { "prettierd", "oxfmt", "oxlint", "eslint_d" },
+          typescript = { "prettierd", "oxfmt", "oxlint", "eslint_d" },
+          javascriptreact = { "prettierd", "oxfmt", "oxlint", "eslint_d" },
+          typescriptreact = { "prettierd", "oxfmt", "oxlint", "eslint_d" },
+          svelte = { "prettierd", "oxfmt", "oxlint", "eslint_d" },
+          vue = { "prettierd", "oxfmt", "oxlint", "eslint_d" },
           css = { "prettierd" },
           html = { "prettierd" },
           json = { "prettierd" },
