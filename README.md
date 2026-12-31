@@ -37,7 +37,4 @@ cd "$DIR"
 ./install.sh
 ```
 
-Without the SDK mount Neovim still starts fine; the Monkey C plugin
-just warns that no `LanguageServer.jar` was found.
-
 Copyright © 2025 Jiří Chára. All Rights Reserved.
