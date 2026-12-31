@@ -260,7 +260,7 @@ return {
         async = true,
         format_on_save = {
           lsp_format = "fallback",
-          timeout_ms = 2000,
+          timeout_ms = 1000,
         },
         format_after_save = {
           lsp_format = "fallback",
