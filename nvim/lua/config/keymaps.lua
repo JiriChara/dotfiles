@@ -34,3 +34,35 @@ map("n", "<leader>fh", builtin.help_tags, vim.tbl_extend("force", o, { desc = "T
 vim.keymap.set("c", "%%", function()
   return vim.fn.expand("%:p:h")
 end, { expr = true, replace_keycodes = false })
+
+-- Copy diagnostics on the current line to the clipboard
+map("n", "<leader>cy", function()
+  local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
+  local diagnostics = vim.diagnostic.get(0, { lnum = lnum })
+
+  if #diagnostics == 0 then
+    vim.notify("No diagnostics on current line", vim.log.levels.INFO)
+    return
+  end
+
+  local severities = { "ERROR", "WARN", "INFO", "HINT" }
+  local lines = {}
+
+  for _, diagnostic in ipairs(diagnostics) do
+    local source = diagnostic.source and (" [" .. diagnostic.source .. "]") or ""
+    local code = diagnostic.code and (" (" .. diagnostic.code .. ")") or ""
+    table.insert(lines, string.format(
+      "%s:%d:%d: %s%s%s: %s",
+      vim.fn.expand("%:."),
+      diagnostic.lnum + 1,
+      diagnostic.col + 1,
+      severities[diagnostic.severity] or "UNKNOWN",
+      source,
+      code,
+      diagnostic.message
+    ))
+  end
+
+  vim.fn.setreg("+", table.concat(lines, "\n"))
+  vim.notify(string.format("Copied %d diagnostic(s)", #diagnostics), vim.log.levels.INFO)
+end, vim.tbl_extend("force", o, { desc = "Copy diagnostics on current line" }))
